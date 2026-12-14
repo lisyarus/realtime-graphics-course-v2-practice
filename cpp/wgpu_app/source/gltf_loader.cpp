@@ -172,8 +172,13 @@ GltfModel loadGltf(std::filesystem::path const & path) {
             resultPrimitive.position = parseAccessor(attributes["POSITION"].GetUint());
             resultPrimitive.normal = parseAccessor(attributes["NORMAL"].GetUint());
             resultPrimitive.texcoord = parseAccessor(attributes["TEXCOORD_0"].GetUint());
-            resultPrimitive.joints = parseAccessor(attributes["JOINTS_0"].GetUint());
-            resultPrimitive.weights = parseAccessor(attributes["WEIGHTS_0"].GetUint());
+            if (attributes.HasMember("JOINTS_0") != attributes.HasMember("WEIGHTS_0")) {
+                throw std::runtime_error("glTF joint and weight attributes must occur together");
+            }
+            if (attributes.HasMember("JOINTS_0")) {
+                resultPrimitive.joints = parseAccessor(attributes["JOINTS_0"].GetUint());
+                resultPrimitive.weights = parseAccessor(attributes["WEIGHTS_0"].GetUint());
+            }
 
             if (!primitive.HasMember("material")) {
                 continue;
@@ -197,6 +202,9 @@ GltfModel loadGltf(std::filesystem::path const & path) {
         }
     }
 
+    if (!document.HasMember("skins") || document["skins"].Empty()) {
+        return result;
+    }
     auto const skins = document["skins"].GetArray();
     if (skins.Size() != 1) {
         throw std::runtime_error("the glTF loader expects exactly one skin");

@@ -212,8 +212,8 @@ Model createModel(WGPUDevice device, WGPUQueue queue, GltfModel const & inputMod
     copyAttribute(primitive.position, &Vertex::position, ComponentType::Float32, 3);
     copyAttribute(primitive.normal, &Vertex::normal, ComponentType::Float32, 3);
     copyAttribute(primitive.texcoord, &Vertex::texcoord, ComponentType::Float32, 2);
-    copyAttribute(primitive.joints, &Vertex::joints, ComponentType::Uint8, 4);
-    copyAttribute(primitive.weights, &Vertex::weights, ComponentType::Float32, 4);
+    copyAttribute(primitive.joints.value(), &Vertex::joints, ComponentType::Uint8, 4);
+    copyAttribute(primitive.weights.value(), &Vertex::weights, ComponentType::Float32, 4);
 
     auto const & indices = primitive.indices;
     WGPUIndexFormat const format = indexFormat(indices);

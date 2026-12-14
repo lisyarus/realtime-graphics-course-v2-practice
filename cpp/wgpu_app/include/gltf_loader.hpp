@@ -74,8 +74,8 @@ struct GltfModel {
         Accessor position;
         Accessor normal;
         Accessor texcoord;
-        Accessor joints;
-        Accessor weights;
+        std::optional<Accessor> joints;
+        std::optional<Accessor> weights;
     };
 
     struct Mesh {
